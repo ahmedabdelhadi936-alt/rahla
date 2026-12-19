@@ -115,8 +115,8 @@ input[type=number]{text-align:center}
 .rays{position:absolute;right:-32vmin;top:-32vmin;width:96vmin;height:96vmin;border-radius:50%;background:repeating-conic-gradient(var(--a1) 0 5deg,transparent 5deg 15deg);opacity:.09;-webkit-mask:radial-gradient(circle,#000 15%,transparent 68%);mask:radial-gradient(circle,#000 15%,transparent 68%);animation:spin 70s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .pb{position:absolute;width:26vmin;height:6px;border-radius:4px;background:color-mix(in srgb,var(--fg) 10%,transparent);overflow:hidden}
-.pb::after{content:'';display:block;height:100%;width:0;background:var(--a1);opacity:.7;animation:pbf var(--d,6s) ease-in-out var(--l,0s) infinite}
-@keyframes pbf{0%{width:0;opacity:.7}65%{width:100%;opacity:.7}100%{width:100%;opacity:0}}
+.pb::after{content:'';display:block;height:100%;width:100%;background:var(--a1);opacity:.7;transform:scaleX(0);transform-origin:100% 50%;animation:pbf var(--d,6s) ease-in-out var(--l,0s) infinite}
+@keyframes pbf{0%{transform:scaleX(0);opacity:.7}65%{transform:scaleX(1);opacity:.7}100%{transform:scaleX(1);opacity:0}}
 .tw{position:absolute;left:64%;top:30%;width:0;height:0}
 .tgt{position:absolute;width:38vmin;height:38vmin;left:-19vmin;top:-19vmin;border-radius:50%;background:radial-gradient(circle,var(--a2) 0 7%,transparent 7.5% 17%,var(--a1) 17.5% 24%,transparent 24.5% 36%,var(--a2) 36.5% 43%,transparent 43.5% 57%,var(--a1) 57.5% 64%,transparent 64.5%);opacity:.3;animation:tp 5s ease-in-out infinite}
 @keyframes tp{50%{transform:scale(1.06);opacity:.42}}
@@ -129,8 +129,8 @@ input[type=number]{text-align:center}
 @keyframes cdr{from{transform:translateX(-50vmin)}to{transform:translateX(130vw)}}
 .lan{position:absolute;bottom:-30px;width:12px;height:18px;border-radius:6px 6px 4px 4px;background:var(--a1);box-shadow:0 0 16px var(--a1);opacity:0;animation:rise var(--d,18s) linear var(--l,0s) infinite}
 .hroad{position:absolute;left:0;right:0;bottom:0;height:44vh;clip-path:polygon(47% 0,53% 0,100% 100%,0 100%);background:linear-gradient(180deg,color-mix(in srgb,var(--fg) 5%,transparent),color-mix(in srgb,var(--fg) 17%,transparent))}
-.dsh{position:absolute;left:50%;top:56%;width:2px;height:4px;background:var(--fg);transform:translateX(-50%);opacity:0;animation:dsh 3.5s ease-in var(--l,0s) infinite}
-@keyframes dsh{0%{top:56%;width:2px;height:4px;opacity:0}15%{opacity:.35}100%{top:100%;width:14px;height:64px;opacity:.35}}
+.dsh{position:absolute;left:50%;top:56%;width:14px;height:64px;margin-left:-7px;background:var(--fg);transform-origin:50% 0;opacity:0;animation:dsh 3.5s ease-in var(--l,0s) infinite}
+@keyframes dsh{0%{transform:translateY(0) scale(.14,.0625);opacity:0}15%{opacity:.35}100%{transform:translateY(44vh) scale(1,1);opacity:.35}}
 .flg{position:absolute;left:50%;top:56%;font-size:8vmin;transform:translate(-50%,-92%);animation:bob2 3s ease-in-out infinite}
 @keyframes bob2{50%{transform:translate(-50%,-102%)}}
 .rbar{position:relative;height:30px;margin:14px 16px 8px;border-radius:15px;background:color-mix(in srgb,var(--fg) 14%,transparent)}
@@ -140,12 +140,22 @@ input[type=number]{text-align:center}
 .car{position:absolute;top:-7px;font-size:26px;line-height:1;transform:translateX(50%) scaleX(-1);transition:right .6s cubic-bezier(.2,.9,.3,1.1)}
 .fin{position:absolute;left:-4px;top:-9px;font-size:28px;line-height:1;transform:translateX(-30%)}.fin.win{animation:win .8s ease-in-out infinite alternate}
 @keyframes win{to{transform:translateX(-30%) translateY(-6px) scale(1.2)}}
+.blob{filter:none;will-change:transform;background:radial-gradient(circle,var(--bc,var(--a1)),transparent 68%);opacity:.45}
+.aur{filter:none;height:34vh;background:radial-gradient(ellipse,color-mix(in srgb,var(--a1) 70%,transparent),transparent 70%)}
+.cld{filter:none;opacity:.05;background:radial-gradient(ellipse,var(--fg),transparent 70%)}
+#bg{animation:fin 1.2s both;contain:strict}
+#lt{margin-top:10px;min-height:36px;padding:6px 14px}
+/* GPU layers لتحريك سلس */
+.p,.leaf,.lan,.tk,.dsh,.arw,.pb::after,.shoot{will-change:transform,opacity}
+html.lite #bg>*,html.lite #bg::after{display:none}
+html.lite #bg{animation:none}
+body.paused #bg *{animation-play-state:paused}
 </style>
 </head>
 <body>
 <div id="bg"></div>
 <main>
-<div class="hero"><h1>خطّط. أنجز.<br>كل يوم.</h1><div id="hd"></div><button id="tg" onclick="toggleTheme()">🌓 المظهر</button></div>
+<div class="hero"><h1>خطّط. أنجز.<br>كل يوم.</h1><div id="hd"></div><button id="tg" onclick="toggleTheme()">🌓 المظهر</button> <button id="lt" onclick="toggleLite()">⚡ وضع خفيف</button></div>
 <nav id="nav"></nav>
 <div id="msg">جارٍ التحميل…</div>
 <div id="view"></div>
@@ -260,6 +270,9 @@ const TABS=[['المهام',tasks],['الأهداف',goals],['الأربعين',
 const HEAD=['مهام اليوم','أهدافك','أربعون يوماً','عادات جديدة'];
 const PH=['ابدأ بأصغر خطوة','الاستمرار يغلب الحماس','مهمة واحدة منجزة خير من عشر مؤجلة','لا تكسر السلسلة','اليوم فرصة جديدة','صبر وانضباط','أنت أقرب مما تظن'];
 function dateRow(value,onOk,...extra){let pend=value;const ok=el('button',{textContent:'✓ تأكيد التغيير',hidden:true,onclick:()=>onOk(pend)});const inp=el('input',{type:'date',value:value||'',onchange:e=>{pend=e.target.value;ok.hidden=!pend||pend===value}});return el('div',{className:'row'},inp,ok,...extra)}
+function toggleLite(){const r=document.documentElement;r.classList.toggle('lite');try{localStorage.setItem('lite',r.classList.contains('lite')?'1':'0')}catch(e){}}
+try{if(localStorage.getItem('lite')==='1')document.documentElement.classList.add('lite')}catch(e){}
+document.addEventListener('visibilitychange',()=>document.body.classList.toggle('paused',document.hidden));
 function toggleTheme(){const r=document.documentElement,cur=r.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');r.dataset.theme=cur==='dark'?'light':'dark'}
 function roadBar(label,p){
   const w=bar(label,0),fill=el('i'),car=el('span',{className:'car'}),fin=el('span',{className:'fin',textContent:'🏁'});
@@ -275,7 +288,7 @@ function bgFor(t){
   if(t===bgTab)return;bgTab=t;
   const nb=el('div',{id:'bg',className:'t'+t}),R=(a,b)=>a+Math.random()*(b-a);
   const mk=(c,st,tx)=>{const e=el('span',{className:c,textContent:tx||''});for(const k in st)e.style.setProperty(k,st[k]);nb.append(e)};
-  const blobs=()=>[['var(--a1)',52,-12,6,20],['var(--a2)',60,58,48,26],['var(--a1)',40,22,78,22]].forEach(([c,z,x,y,d],i)=>mk('blob',{left:x+'%',top:y+'%',width:z+'vmin',height:z+'vmin',background:c,'--d':d+'s','--l':-i*6+'s'}));
+  const blobs=()=>[['var(--a1)',52,-12,6,20],['var(--a2)',60,58,48,26],['var(--a1)',40,22,78,22]].forEach(([c,z,x,y,d],i)=>mk('blob',{left:x+'%',top:y+'%',width:z+'vmin',height:z+'vmin','--bc':c,'--d':d+'s','--l':-i*6+'s'}));
   const dust=n=>{for(let i=0;i<n;i++){const z=R(4,12);mk('p',{left:R(0,100)+'%',width:z+'px',height:z+'px','--d':R(8,16)+'s','--l':-R(0,16)+'s','--x':R(-60,60)+'px'})}};
   const stars=n=>{for(let i=0;i<n;i++)mk('s',{left:R(0,100)+'%',top:R(0,100)+'%','--d':R(2,6)+'s','--l':-R(0,6)+'s'})};
   blobs();
