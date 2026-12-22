@@ -147,6 +147,9 @@ input[type=number]{text-align:center}
 #lt{margin-top:10px;min-height:36px;padding:6px 14px}
 /* GPU layers لتحريك سلس */
 .p,.leaf,.lan,.tk,.dsh,.arw,.pb::after,.shoot{will-change:transform,opacity}
+.item{margin:8px 0}.item .row{margin:0}
+.tm{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12px;opacity:.9;padding-inline-start:26px;margin-top:4px}
+.tm input{min-height:30px;font-size:13px;padding:2px 6px;width:100px;flex:none}.dur{opacity:.75}
 html.lite #bg>*,html.lite #bg::after{display:none}
 html.lite #bg{animation:none}
 body.paused #bg *{animation-play-state:paused}
@@ -213,7 +216,7 @@ async function tasks(){
   const rows=[...Array(15)].map((_,i)=>{
     const cur=list(day)[i]||{};
     const set=(f,v)=>{const a=M[mk][day]||(M[mk][day]=[]);a[i]={...a[i],[f]:v};save('m-'+mk);refresh()};
-    return el('div',{className:'row'},el('span',{textContent:i+1}),text(cur.t,'مهمة',v=>set('t',v)),wt(cur.w,v=>set('w',v)),check(cur.d,v=>set('d',v)));
+    return el('div',{className:'item'},el('div',{className:'row'},el('span',{textContent:i+1}),text(cur.t,'مهمة',v=>set('t',v)),wt(cur.w,v=>set('w',v)),check(cur.d,v=>set('d',v))),tm(cur.s,cur.e,set));
   });
   return [card(dateRow(day,v=>{date=v;show()},el('button',{textContent:'📍 اليوم',onclick:()=>{date=iso(new Date());show()}})),el('div',{className:'stats'},...bars)),card(...rows)];
 }
@@ -378,7 +381,7 @@ async function streakCount(){
 }
 async function copyPrev(){
   const p=add(date,-1),k='m-'+date.slice(0,7),P=await load('m-'+p.slice(0,7)),C=await load(k),src=P[p]||[],cur=C[date]||(C[date]=[]);
-  for(let i=0;i<15;i++)if(src[i]&&src[i].t&&!(cur[i]&&cur[i].t))cur[i]={t:src[i].t,w:src[i].w};
+  for(let i=0;i<15;i++)if(src[i]&&src[i].t&&!(cur[i]&&cur[i].t))cur[i]={t:src[i].t,w:src[i].w,s:src[i].s,e:src[i].e};
   save(k);show();
 }
 let rwUpdate=()=>{};
@@ -389,6 +392,13 @@ function dayW(arr){
   if(!T)return{a:t.filter(x=>x.d).length/t.length*100,n:100};
   return{a:t.reduce((s,x,i)=>s+(x.d?ws[i]:0),0)/T*100,n:100};
 }
+const tm=(s0,e0,on)=>{
+  let S=s0||'',E=e0||'';
+  const dur=el('span',{className:'dur'});
+  const calc=()=>{dur.textContent='';if(!S||!E)return;const f=x=>+x.slice(0,2)*60+ +x.slice(3,5),m=f(E)-f(S);if(m<=0){dur.textContent='⚠ الوقت غير صحيح';return}dur.textContent='⏳ '+(m>=60?Math.floor(m/60)+' س ':'')+(m%60?m%60+' د':'')};
+  calc();
+  return el('div',{className:'tm'},el('span',{textContent:'🕒 من'}),el('input',{type:'time',value:S,onchange:x=>{S=x.target.value;on('s',S);calc()}}),el('span',{textContent:'إلى'}),el('input',{type:'time',value:E,onchange:x=>{E=x.target.value;on('e',E);calc()}}),dur);
+};
 const wt=(v,on)=>{const e=el('input',{type:'number',min:1,max:100,placeholder:'%',value:v||'',oninput:x=>on(+x.target.value||0)});e.style.flex='0 0 62px';return e};
 function rewardCard(o,u0,title,remFn,onSave){
   const h=el('h3'),claim=check(o.got,v=>{o.got=v;onSave()}),lab=el('span');
