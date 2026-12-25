@@ -8,6 +8,8 @@
 <meta name="theme-color" content="#0b0e12">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="رحلة">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%8F%81%3C/text%3E%3C/svg%3E">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f6f4ef;--card:#fff;--fg:#1c2430;--line:#d8d4ca;--ac:#1f6f5c;color-scheme:light}
@@ -60,8 +62,7 @@ input[type=checkbox]{accent-color:var(--fg);width:26px;height:26px}
 .bar{height:6px}.bar i{background:var(--fg)}
 .grid label{background:var(--bg)}.ok{color:var(--fg);font-weight:700}
 #bg{position:fixed;inset:0;z-index:-1;overflow:hidden;animation:fin 1.2s both;background:linear-gradient(165deg,color-mix(in srgb,var(--a1) 20%,var(--bg)),color-mix(in srgb,var(--a2) 28%,var(--bg)) 70%,var(--bg))}
-#bg.t0{--a1:#ffb347;--a2:#ff6b6b}#bg.t1{--a1:#4f7cff;--a2:#9b5cff}#bg.t2{--a1:#14a38b;--a2:#0e6b8a}#bg.t3{--a1:#5cc16a;--a2:#c2d84a}#bg.t4{--a1:#8e6cff;--a2:#ff7ac6}
-@keyframes fin{from{opacity:0}}
+#bg.t0{--a1:#ffb347;--a2:#ff6b6b}#bg.t1{--a1:#4f7cff;--a2:#9b5cff}#bg.t2{--a1:#14a38b;--a2:#0e6b8a}#bg.t3{--a1:#5cc16a;--a2:#c2d84a}@keyframes fin{from{opacity:0}}
 .p{position:absolute;bottom:-40px;border-radius:50%;background:var(--a1);opacity:0;animation:rise var(--d,14s) linear var(--l,0s) infinite}
 @keyframes rise{0%{transform:translate(0,0);opacity:0}10%{opacity:.4}90%{opacity:.25}100%{transform:translate(var(--x,30px),-115vh);opacity:0}}
 .s{position:absolute;width:3px;height:3px;border-radius:50%;background:var(--a1);opacity:.5;animation:tw var(--d,4s) ease-in-out var(--l,0s) infinite}
@@ -150,6 +151,7 @@ input[type=number]{text-align:center}
 .item{margin:8px 0}.item .row{margin:0}
 .tm{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12px;opacity:.9;padding-inline-start:26px;margin-top:4px}
 .tm input{min-height:30px;font-size:13px;padding:2px 6px;width:100px;flex:none}.dur{opacity:.75}
+#bg.t4{--a1:#6c63ff;--a2:#f2b84b}
 html.lite #bg>*,html.lite #bg::after{display:none}
 html.lite #bg{animation:none}
 body.paused #bg *{animation-play-state:paused}
@@ -163,7 +165,55 @@ body.paused #bg *{animation-play-state:paused}
 <div id="msg">جارٍ التحميل…</div>
 <div id="view"></div>
 </main>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <script>
+/* ===== إعداد Firebase: الصق قيمك من لوحة Firebase ===== */
+window.FIREBASE_CONFIG={apiKey:'AIzaSyC7DwK2nGQzdT4vJrW6rDclmXqWyFQK-mc',authDomain:'rehlat-taghyeer.firebaseapp.com',projectId:'rehlat-taghyeer',appId:'1:374047235657:web:3663fa8d01c75135196998'};
+</script>
+<script type="module">
+const C=window.FIREBASE_CONFIG,V='10.12.2',B='https://www.gstatic.com/firebasejs/'+V+'/';
+try{
+  if(!C||!C.apiKey||C.apiKey.startsWith('PASTE'))throw new Error('no-config');
+  const {initializeApp}=await import(B+'firebase-app.js');
+  const A=await import(B+'firebase-auth.js'),S=await import(B+'firebase-firestore.js');
+  const app=initializeApp(C),auth=A.getAuth(app),fs=S.getFirestore(app),prov=new A.GoogleAuthProvider();
+  window.FB={
+    onAuth:cb=>A.onAuthStateChanged(auth,cb),
+    signIn:()=>A.signInWithPopup(auth,prov).catch(e=>{if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')return A.signInWithRedirect(auth,prov);throw e}),
+    signOut:()=>A.signOut(auth),
+    get:async(uid,k)=>{const x=await S.getDoc(S.doc(fs,'users',uid,'data',k));return x.exists()?x.data().json:null},
+    set:(uid,k,json)=>S.setDoc(S.doc(fs,'users',uid,'data',k),{json,t:Date.now()})
+  };
+}catch(e){window.FB=null;window.FBERR=e.message}
+window.__fbReady=true;window.dispatchEvent(new Event('fbready'));
+</script>
+<script>
+const ALLOWED=[]; // اختياري: ['you@gmail.com'] لتقييد الواجهة (الحماية الحقيقية في قواعد Firestore)
+let uid='',me=null;const sk=k=>'trk-'+(uid?uid+'-':'')+k;
+const fbAdapter=()=>({doc:p=>{const k=p.split('/').pop();return{get:async()=>{const j=await window.FB.get(uid,k);return{exists:j!=null,data:()=>({json:j})}},set:async o=>window.FB.set(uid,k,o.json)}}});
+const legacyKeys=()=>Object.keys(localStorage).filter(k=>/^trk-/.test(k)&&!['trk-user','trk-claimed','trk-migrated'].includes(k));
+async function migrate(){
+  let n=0;
+  for(const k of legacyKeys()){
+    const name=k.replace(/^trk-(\d{6,}-)?/,'');if(!name)continue;
+    try{if(await window.FB.get(uid,name)==null){await window.FB.set(uid,name,localStorage.getItem(k));n++}}catch(e){}
+  }
+  localStorage.setItem('trk-migrated','1');msg('نُقل '+n+' ملف إلى حسابك ✓');setTimeout(()=>location.reload(),900);
+}
+function gate(){return new Promise(async res=>{
+  if(!window.__fbReady)await Promise.race([new Promise(r=>addEventListener('fbready',r,{once:true})),new Promise(r=>setTimeout(r,10000))]);
+  const msgBox=el('div',{className:'lb'}),btn=el('button',{textContent:'تسجيل الدخول بحساب Google',style:'margin:16px 0'});
+  const box=el('div',{style:'position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:var(--bg);padding:20px'},el('div',{className:'card',style:'max-width:380px;text-align:center;animation:none;opacity:1;transform:none'},el('h2',{textContent:'🏁 رحلة',style:'margin:0 0 6px'}),el('div',{textContent:'سجّل الدخول لتفتح بياناتك على أي جهاز'}),btn,msgBox));
+  document.body.append(box);
+  if(!window.FB){btn.hidden=true;msgBox.textContent=window.FBERR==='no-config'?'لم تُضبط إعدادات Firebase بعد. ضعها في أعلى الملف.':'تعذر تحميل خدمة الدخول، تحقق من الاتصال أو من الإعدادات.';return}
+  btn.onclick=()=>{msgBox.textContent='';window.FB.signIn().catch(e=>{msgBox.textContent='تعذر الدخول: '+(e.code||'')})};
+  let done=false;
+  window.FB.onAuth(u=>{
+    if(!u){if(done)location.reload();return}
+    if(ALLOWED.length&&!ALLOWED.includes(u.email)){msgBox.textContent='هذا الحساب غير مسموح له.';window.FB.signOut();return}
+    if(done)return;done=true;uid=u.uid;me={email:u.email,name:u.displayName||''};box.remove();res();
+  });
+})}
 const $=id=>document.getElementById(id);
 const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -175,13 +225,13 @@ async function load(k){
   if(k in cache)return cache[k];
   let v;
   if(db){const s=await db.doc(base+'/'+k).get();v=s.exists?JSON.parse(s.data().json):{}}
-  else{try{v=JSON.parse(localStorage.getItem('trk-'+k))||{}}catch(e){v={}}}
+  else{try{v=JSON.parse(localStorage.getItem(sk(k)))||{}}catch(e){v={}}}
   return k in cache?cache[k]:(cache[k]=v);
 }
 function write(k){
   delete timers[k];
   const json=JSON.stringify(cache[k]);
-  if(!db){try{localStorage.setItem('trk-'+k,json)}catch(e){msg('تعذر الحفظ')}return}
+  if(!db){try{localStorage.setItem(sk(k),json)}catch(e){msg('تعذر الحفظ')}return}
   chain[k]=(chain[k]||Promise.resolve()).then(()=>db.doc(base+'/'+k).set({json})).then(()=>{delete failed[k];msg('تم الحفظ ✓')},()=>{failed[k]=true;msg('تعذر الحفظ، أعد المحاولة بعد قليل')});
 }
 function save(k){msg('…');clearTimeout(timers[k]);timers[k]=setTimeout(()=>write(k),600)}
@@ -268,6 +318,7 @@ async function goals(){
     return card(el('h3',{textContent:title}),...[...Array(n)].map((_,i)=>{const set=(f,v)=>{a[i]={...a[i],[f]:v};save('goals')};const w=text(a[i]?.w,when,v=>set('w',v));w.style.maxWidth='35%';return el('div',{className:'row'},text(a[i]?.t,'هدف '+(i+1),v=>set('t',v)),w,el('button',{textContent:'＋اليوم',title:'أضفه لمهام اليوم',onclick:e=>toToday(a[i]?.t,e.target)}))}));
   });
 }
+
 
 const TABS=[['المهام',tasks],['الأهداف',goals],['الأربعين',forty],['العادات',habits]];
 const HEAD=['مهام اليوم','أهدافك','أربعون يوماً','عادات جديدة'];
@@ -444,8 +495,11 @@ async function show(){
     const d=await window.claude?.use('db'),u=await window.claude?.use('user'),id=u&&await u.id();
     if(d&&id){db=d;base='data/users/'+id}
   }catch(e){}
+  if(!window.claude){await gate();if(window.FB){db=fbAdapter();base='users'}}
   msg(db?'بياناتك تُحفظ في حسابك':'الحفظ على هذا المتصفح فقط');
   $('hd').textContent=new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})+' · '+PH[new Date().getDate()%PH.length];$('nav').append(...TABS.map(([n],i)=>el('button',{textContent:n,onclick:()=>{tab=i;show()}})));
+  if(me)$('lt').insertAdjacentElement('afterend',el('button',{id:'so',textContent:'🚪 خروج',title:me.email,style:'margin:10px 6px 0;min-height:36px;padding:6px 14px',onclick:()=>window.FB.signOut().then(()=>location.reload())}));
+  if(me&&window.FB&&legacyKeys().length&&!localStorage.getItem('trk-migrated'))$('so').insertAdjacentElement('afterend',el('button',{id:'mg',textContent:'⬆️ انقل بيانات هذا الجهاز لحسابي',style:'margin:10px 6px 0;min-height:36px;padding:6px 14px',onclick:migrate}));
   show();
 })();
 </script>
