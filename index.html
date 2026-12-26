@@ -266,7 +266,7 @@ async function tasks(){
   const rows=[...Array(15)].map((_,i)=>{
     const cur=list(day)[i]||{};
     const set=(f,v)=>{const a=M[mk][day]||(M[mk][day]=[]);a[i]={...a[i],[f]:v};save('m-'+mk);refresh();if(f==='s'||f==='e'||f==='t')spill(day,i,f)};
-    return el('div',{className:'item'},el('div',{className:'row'},el('span',{textContent:i+1}),text(cur.t,'مهمة',v=>set('t',v)),wt(cur.w,v=>set('w',v)),check(cur.d,v=>set('d',v))),tm(cur.s,cur.e,set,cur.oe));
+    return el('div',{className:'item'},el('div',{className:'row'},el('span',{textContent:i+1}),text(cur.t,'مهمة',v=>set('t',v)),wt(cur.w,v=>set('w',v)),check(cur.d,v=>set('d',v))),tm(cur.s,cur.e,set,cur.oe,t=>moveTask(day,i,t),add(day,1),()=>moveTask(day,i,add(day,1))));
   });
   return [card(dateRow(day,v=>{date=v;show()},el('button',{textContent:'📍 اليوم',onclick:()=>{date=iso(new Date());show()}})),el('div',{className:'stats'},...bars)),card(...rows)];
 }
@@ -458,12 +458,25 @@ async function spill(day,i,f){
   }
   save(nk);save('m-'+mk);if(f!=='t')show();
 }
-const tm=(s0,e0,on,note)=>{
+async function moveTask(day,i,target){
+  if(!target||target===day){msg('اختر تاريخاً مختلفاً');return}
+  const mk=day.slice(0,7),M=await load('m-'+mk),a=(M[day]||[])[i];
+  if(!a||!a.t){msg('اكتب المهمة أولاً');return}
+  if(a.cj!=null){const nd=add(day,1),nk='m-'+nd.slice(0,7),N=await load(nk),c=(N[nd]||[])[a.cj];if(c&&c.sf===day+'#'+i)N[nd][a.cj]={};if(a.oe)a.e=a.oe;delete a.cj;delete a.oe;save(nk)}
+  const tk='m-'+target.slice(0,7),T=await load(tk),ta=T[target]||(T[target]=[]);
+  let idx=-1;for(let j=0;j<15;j++)if(!(ta[j]&&ta[j].t)){idx=j;break}
+  if(idx<0){msg('اليوم المختار ممتلئ بـ15 مهمة');return}
+  const rest={...a};delete rest.sf;
+  ta[idx]=rest;M[day][i]={};
+  save(tk);save('m-'+mk);msg('نُقلت المهمة إلى '+target);
+  if(rest.s&&rest.e&&rest.e<rest.s)await spill(target,idx,'e');else show();
+}
+const tm=(s0,e0,on,note,mv,dflt,nxt)=>{
   let S=s0||'',E=e0||'';
   const dur=el('span',{className:'dur'});
   const calc=()=>{dur.textContent='';if(!S||!E)return;const f=x=>+x.slice(0,2)*60+ +x.slice(3,5),m=f(E)-f(S);if(m<=0){dur.textContent='⚠ الوقت غير صحيح';return}dur.textContent='⏳ '+(m>=60?Math.floor(m/60)+' س ':'')+(m%60?m%60+' د':'')};
   calc();if(note)dur.textContent='↪ يكمل غداً حتى '+note;
-  return el('div',{className:'tm'},el('span',{textContent:'🕒 من'}),el('input',{type:'time',value:S,onchange:x=>{S=x.target.value;on('s',S);calc()}}),el('span',{textContent:'إلى'}),el('input',{type:'time',value:E,onchange:x=>{E=x.target.value;on('e',E);calc()}}),dur);
+  return el('div',{className:'tm'},el('span',{textContent:'🕒 من'}),el('input',{type:'time',value:S,onchange:x=>{S=x.target.value;on('s',S);calc()}}),el('span',{textContent:'إلى'}),el('input',{type:'time',value:E,onchange:x=>{E=x.target.value;on('e',E);calc()}}),dur,...(note&&nxt?[el('label',{style:'display:inline-flex;gap:4px;align-items:center'},check(false,v=>{if(v)nxt()}),el('span',{textContent:'🌙 انقلها كلها لغداً'}))]:[]),...(mv?(()=>{const st='min-height:30px;padding:2px 10px;font-size:12px',inp=el('input',{type:'date',value:dflt||''}),box=el('span',{style:'display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap'}),b=x=>Object.assign(x,{style:st});inp.style.cssText='min-height:30px;width:135px';box.append(inp,b(el('button',{textContent:'✓ تأكيد النقل',onclick:()=>mv(inp.value)})),b(el('button',{textContent:'إلغاء',onclick:()=>{box.hidden=true}})));box.hidden=true;return [b(el('button',{textContent:'📅 نقل',onclick:()=>{box.hidden=!box.hidden}})),box]})():[]));
 };
 const wt=(v,on)=>{const e=el('input',{type:'number',min:1,max:100,placeholder:'%',value:v||'',oninput:x=>on(+x.target.value||0)});e.style.flex='0 0 62px';return e};
 function rewardCard(o,u0,title,remFn,onSave){
