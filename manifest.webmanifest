@@ -1,15 +1,15 @@
 {
- "name": "رحلة",
- "short_name": "رحلة",
- "description": "مهامك وأهدافك والأربعين يوماً وعاداتك",
+ "name": "رحلة التغيير",
+ "short_name": "رحلة التغيير",
+ "description": "رحلة التغيير: مهامك وأهدافك والأربعين يوماً وعاداتك",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
  "orientation": "portrait",
  "dir": "rtl",
  "lang": "ar",
- "background_color": "#0b0e12",
- "theme_color": "#0b0e12",
+ "background_color": "#0e2031",
+ "theme_color": "#0e2031",
  "icons": [
   {
    "src": "icon-192.png",
